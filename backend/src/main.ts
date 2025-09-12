@@ -7,7 +7,7 @@ async function bootstrap() {
   
   // Enable CORS for frontend
   app.enableCors({
-    origin: ['http://localhost:8080', 'http://localhost:3000'],
+    origin: ['http://localhost:5000', 'http://localhost:3000'],
     credentials: true,
   });
   
@@ -20,7 +20,7 @@ async function bootstrap() {
   // Set global prefix
   app.setGlobalPrefix('api');
   
-  const port = process.env.PORT || 5000;
+  const port = process.env.PORT || 3001;
   await app.listen(port);
   console.log(`Backend running on port ${port}`);
 }
