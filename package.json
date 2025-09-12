@@ -4,7 +4,7 @@
   "description": "Synera Run Dashboard & Forecasting Analytics",
   "scripts": {
     "install": "npm install --prefix backend && npm install --prefix frontend",
-    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev": "concurrently \"npm run dev:backend\" \"npm --prefix frontend run dev\"",
     "dev:backend": "cd backend && PORT=3001 npm run start:dev",
     "dev:frontend": "cd frontend && npm run dev",
     "build": "npm run build:backend && npm run build:frontend",
