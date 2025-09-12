@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: synera-backend-dev
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+    volumes:
+      - ./backend:/app
+      - node_modules_backend:/app/node_modules
+    command: npm run start:dev
+    restart: unless-stopped
+    networks:
+      - synera-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: synera-frontend-dev
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./frontend:/app
+      - node_modules_frontend:/app/node_modules
+    command: npm run dev
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - synera-network
+
+networks:
+  synera-network:
+    driver: bridge
+
+volumes:
+  node_modules_backend:
+  node_modules_frontend:
