@@ -24,6 +24,8 @@ services:
       context: ./frontend
       dockerfile: Dockerfile.dev
     container_name: synera-frontend-dev
+    environment:
+      - VITE_API_URL=http://backend:3001/api
     ports:
       - "5000:5000"
     environment:
