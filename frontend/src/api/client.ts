@@ -1,39 +1,62 @@
 import { ForecastResponse, Feedback, CreateFeedbackRequest } from '../types';
 
-const API_BASE_URL = '/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL as string;
+if (!API_BASE_URL) throw new Error('VITE_API_URL is not defined');
+
+function getToken() {
+  try { return localStorage.getItem('token') || ''; } catch { return ''; }
+}
 
 class ApiClient {
-  private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${API_BASE_URL}${endpoint}`;
-    
-    const response = await fetch(url, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
-      ...options,
-    });
 
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.status} - ${response.statusText}`);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(options.headers as Record<string, string> | undefined),
+    };
+
+    const token = getToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const res = await fetch(url, { ...options, headers });
+
+    if (res.status === 401) {
+      try { localStorage.removeItem('token'); } catch {}
+      throw new Error('Unauthorized');
     }
 
-    return response.json();
+    if (!res.ok) {
+      const text = (await res.text()) || res.statusText;
+      throw new Error(`${res.status}: ${text}`);
+    }
+
+    // Some endpoints might have 204 (no content)
+    if (res.status === 204) return undefined as unknown as T;
+    return res.json() as Promise<T>;
   }
 
-  async getForecast(): Promise<ForecastResponse> {
-    return this.request<ForecastResponse>('/forecast');
+  // --- AUTH ---
+  async login(username: string, password: string): Promise<{ access_token: string }> {
+    return this.request('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+  }
+  async register(username: string, password: string, email: string) {
+    return this.request('/auth/register', { method: 'POST', body: JSON.stringify({ username, password, email }) });
+  }
+  async profile() {
+    return this.request('/auth/profile');
   }
 
-  async getRecentFeedback(): Promise<Feedback[]> {
-    return this.request<Feedback[]>('/feedback/recent');
+  // --- Existing endpoints ---
+  async getForecast(): Promise<ForecastResponse> { return this.request<ForecastResponse>('/forecast'); }
+  async getCampaigns(params: Record<string, any> = {}) {
+    const q = new URLSearchParams(params as any).toString();
+    return this.request(`/campaigns${q ? `?${q}` : ''}`);
   }
-
+  async getCampaignsRollup() { return this.request(`/campaigns/stats/rollup`); }
+  async getRecentFeedback(): Promise<Feedback[]> { return this.request<Feedback[]>('/feedback/recent'); }
   async createFeedback(feedback: CreateFeedbackRequest): Promise<Feedback> {
-    return this.request<Feedback>('/feedback', {
-      method: 'POST',
-      body: JSON.stringify(feedback),
-    });
+    return this.request<Feedback>('/feedback', { method: 'POST', body: JSON.stringify(feedback) });
   }
 }
 
