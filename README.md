@@ -5,14 +5,17 @@ A modern full-stack TypeScript application featuring real-time forecasting analy
 ## 🚀 Features
 
 ### Backend (NestJS)
-- **Modular Architecture**: Clean separation of forecast and feedback modules
+- **JWT Authentication**: Secure token-based authentication system
+- **Modular Architecture**: Clean separation of auth, forecast, feedback, and campaigns modules
 - **DTOs & Validation**: Comprehensive input validation using class-validator
 - **RESTful API**: Well-structured endpoints with consistent error handling
 - **TypeScript**: Full type safety throughout the application
 
 ### Frontend (React + TypeScript)
+- **Authentication Flow**: Login/logout with JWT token management
 - **Modern Stack**: React 18 + TypeScript + Vite for fast development
 - **State Management**: Redux Toolkit for UI state, React Query for server state
+- **Protected Routes**: Route-based authentication with automatic redirects
 - **Real-time Updates**: Auto-refreshing charts and feedback lists
 - **Responsive Design**: Mobile-first approach with Tailwind CSS
 - **Interactive Charts**: Recharts for beautiful data visualization
@@ -42,19 +45,38 @@ A modern full-stack TypeScript application featuring real-time forecasting analy
    npm install
    ```
 
-2. **Start Development Servers**
+2. **Environment Setup**
+   ```bash
+   # Backend environment
+   cp backend/.env.example backend/.env.development
+   # Edit backend/.env.development and set:
+   # JWT_SECRET=your-secret-key
+   # FEATURE_CAMPAIGNS=true
+   # MOCK_CAMPAIGNS=true
+
+   # Frontend environment
+   cp frontend/.env.example frontend/.env.development
+   # Edit frontend/.env.development and set:
+   # VITE_API_URL=http://localhost:3001/api
+   ```
+
+3. **Start Development Servers**
    ```bash
    npm run dev
    ```
-   
+
    This starts:
    - Backend API server on port 3001
    - Frontend development server on port 5000
    - Both servers with hot reload enabled
 
-3. **Access the Application**
+4. **Access the Application**
    - Dashboard: http://localhost:5000
    - API Documentation: http://localhost:3001/api
+
+5. **Login Credentials**
+   - Username: `admin`
+   - Password: `password`
 
 ### Production Build
 
@@ -138,6 +160,46 @@ synera-run-dashboard/
 ```
 
 ## 🔌 API Documentation
+
+### Authentication
+
+#### POST /api/auth/login
+Login with username and password to receive JWT token.
+
+**Request Body:**
+```json
+{
+  "username": "admin",
+  "password": "password"
+}
+```
+
+**Response:**
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@example.com"
+  }
+}
+```
+
+**cURL Example:**
+```bash
+curl -X POST http://localhost:3001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"password"}'
+```
+
+#### GET /api/auth/profile
+Get current user profile (requires authentication).
+
+**Headers:**
+```
+Authorization: Bearer <your-jwt-token>
+```
 
 ### Forecast Endpoints
 
