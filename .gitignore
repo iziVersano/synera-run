@@ -40,6 +40,9 @@ pids/
 agent_state_*/
 baseline-*/
 
+# Local cache directories
+.local/
+
 # Temporary files
 tmp/
 temp/
